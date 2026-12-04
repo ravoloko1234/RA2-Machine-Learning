@@ -1,0 +1,40 @@
+
+Hola, soy José Roberto Domínguez Moreno y os voy a explicar mi proyecto del RA2. He trabajado con una lista de los 175 videojuegos de PC más vendidos, sacada de Kaggle. La idea es ver si, con datos como el género, la fecha de salida o la empresa que hizo el juego, se puede adivinar si un juego será un superventas. Yo considero superventas un juego que ha vendido tres millones de copias o más.
+
+[PUNTO 1 – DESCARGA DE DATOS]
+Primero descargo los datos directamente desde Kaggle con esta línea, y con read_csv los abro como si fueran una tabla de Excel.
+
+[PUNTO 2 – CONOCER LOS DATOS]
+Después miro qué hay en la tabla. Casi todo es texto, y la única columna con números son las ventas. Con to_datetime convierto la fecha para sacar el año y el mes. Y en esta línea creo lo que quiero adivinar: un 1 si el juego vendió 3 millones o más, y un 0 si no. Como solo hay dos respuestas, es un problema de clasificación binaria. Con value_counts veo que hay muchos más juegos normales que superventas: 129 frente a 46.
+
+[PUNTO 3 – HUECOS VACÍOS]
+Faltaba la saga en 36 juegos. En vez de rellenarla con la saga más repetida, que sería inventarse datos, uso fillna para poner "Sin saga", porque eso es lo que significa el hueco.
+
+
+[PUNTO 4 – TEXTO A NÚMEROS]
+El ordenador solo entiende números, así que con get_dummies convierto el texto en columnas de unos y ceros: por ejemplo, una columna que dice si el juego es de estrategia o no. Con drop_first quito una columna de cada grupo para no repetir información y evitar la trampa de las variables dummy.
+
+[PUNTOS 5 Y 6 – REPARTO DE LOS DATOS Y VALORES RAROS]
+Con skew y kurt mido si los datos están equilibrados. Las ventas están muy desequilibradas: casi todos los juegos venden poco y unos pocos, como PUBG o Minecraft, venden muchísimo. Con el diagrama de caja y los cuartiles encuentro 17 juegos fuera de lo normal, pero los dejo porque son reales y son justo los superventas que busco.
+
+[PUNTO 7 – QUÉ VARIABLES SE RELACIONAN CON EL ÉXITO]
+Con corr calculo qué datos van de la mano con ser superventas, y lo enseño en un mapa de calor. Las relaciones son flojas, pero ayudan un poco el género Survival, los MMORPG y empresas como Blizzard. Otras, como el mes de salida, casi no influyen y se podrían quitar.
+
+[PUNTO 8 – CREAR VARIABLES NUEVAS]
+Creo datos nuevos a partir de los que tengo. Por ejemplo, en esta línea cuento cuántos juegos tiene en la lista cada estudio y se lo pongo a cada juego. Ha sido la variable nueva más útil: un estudio que ya ha hecho éxitos tiene más posibilidades de hacer otro.
+
+
+[PUNTO 9 – AJUSTAR LOS NÚMEROS]
+A los datos muy desequilibrados les aplico un logaritmo con log1p, que reduce los números muy grandes y deja el gráfico más parecido a una campana. Luego, con StandardScaler, pongo las columnas en la misma escala. Uso fit_transform solo con los datos de entrenamiento, para no hacer trampa con los de prueba.
+
+
+[PUNTO 10 – EL MODELO]
+Con train_test_split separo los juegos en dos grupos: con el 75 por ciento el modelo aprende y con el 25 por ciento compruebo si acierta. Uso un Random Forest, que es como preguntar a 300 árboles de decisión y quedarse con la respuesta más votada. Acierta el 77 por ciento de las veces, pero de 12 superventas solo encuentra 2, porque al haber tan pocos casi siempre dice que no. Con feature_importances_ saco qué datos tiene más en cuenta: el año, el mes y las variables nuevas que creé.
+
+
+[PUNTO 11 – EQUILIBRAR LOS DATOS]
+Para arreglarlo uso SMOTE. Con fit_resample se inventa superventas parecidos a los reales, solo en los datos de entrenamiento, hasta tener el mismo número de cada tipo, y vuelvo a entrenar el modelo. Pero el resultado no mejora, porque solo había 34 superventas de los que copiar y no aportan información nueva.
+
+
+[CONCLUSIÓN]
+En resumen, he preparado y analizado los datos paso a paso, y lo más útil han sido las variables que he creado. Para predecir mejor harían falta más juegos o datos como el precio o las notas de la crítica. Gracias por ver el vídeo.
