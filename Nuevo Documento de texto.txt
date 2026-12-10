@@ -38,3 +38,4 @@ Para arreglarlo uso SMOTE. Con fit_resample se inventa superventas parecidos a l
 
 [CONCLUSIÓN]
 En resumen, he preparado y analizado los datos paso a paso, y lo más útil han sido las variables que he creado. Para predecir mejor harían falta más juegos o datos como el precio o las notas de la crítica. Gracias por ver el vídeo.
+https://youtu.be/uwnrj3KBbt0
